@@ -379,6 +379,53 @@ select.t-estado,select.t-prio{border-radius:999px}
 .st-tabla table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
 .st-tabla th,.st-tabla td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
 .st-tabla th:first-child,.st-tabla td:first-child{text-align:left}
+
+/* ---- Auditorías (OD-CAL-19) ---- */
+.auds{display:flex;flex-direction:column;gap:14px;padding-block:14px 40px;max-width:760px;margin-inline:auto;width:100%}
+.a-tabs{display:flex;border-bottom:1px solid var(--line)}
+.a-tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;min-height:44px;font:600 15px/1.1 var(--f-ui);color:var(--muted);cursor:pointer}
+.a-tab[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.a-lista{display:flex;flex-direction:column;gap:10px}
+.a-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sombra);padding:14px 16px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;width:100%;color:var(--ink)}
+.a-card:hover{border-color:var(--accent)}
+.a-fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.a-tit{font-weight:700;font-size:16px}
+.a-meta{font-size:13.5px;color:var(--muted)}
+.a-pct{margin-left:auto;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.a-barra{height:6px;border-radius:99px;background:var(--accent-soft);overflow:hidden}.a-barra i{display:block;height:100%;border-radius:99px}
+.a-cab{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.a-cab label{display:block;font:600 11.5px/1.3 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.a-cab input,.a-cab select,.a-hall textarea,.a-hall input,.a-hall select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:8px 10px;font:16px/1.3 var(--f-ui)}
+.a-dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.a-res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sombra);padding:16px}
+.a-anillo{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--accent-soft) 0)}
+.a-anillo b{width:76px;height:76px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.a-ver{font-weight:800;font-size:16px}
+.a-secres{display:grid;gap:8px}
+.a-secres > div{display:grid;grid-template-columns:minmax(0,1fr) 3.6em;gap:4px 10px;align-items:center;font-size:14px}
+.a-secres b{text-align:right;font-variant-numeric:tabular-nums}.a-secres .a-barra{grid-column:1/-1}
+.a-sec h2{font:700 12.5px/1.3 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 8px}
+.a-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;scroll-margin-top:90px}
+.a-item p{margin:0 0 10px;font-size:15px;line-height:1.4}
+.aseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.aseg button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13px/1.15 var(--f-ui);cursor:pointer;padding:4px}
+.aseg button[aria-pressed="true"][data-v="c"]{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.aseg button[aria-pressed="true"][data-v="p"]{background:var(--proc-bg);color:var(--proc);border-color:transparent}
+.aseg button[aria-pressed="true"][data-v="n"]{background:var(--pend-bg);color:var(--pend);border-color:transparent}
+.aseg button[aria-pressed="true"][data-v="na"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.a-hall{margin-top:10px;padding:12px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);display:grid;gap:8px}
+.a-hall label{font:600 11.5px/1.3 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.a-hall textarea{min-height:70px;resize:vertical}
+.a-fotos{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.a-fotos .btn{min-height:40px;padding:6px 12px;font-size:14px}
+.a-acciones{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.a-acciones .btn{width:100%}
+.a-nota{font-size:13px;color:var(--muted);margin:0}
+.a-estado{font-size:13px;color:var(--muted);text-align:right;min-height:1.2em}
+.a-visor{position:fixed;inset:0;background:var(--scrim);display:grid;place-items:center;padding:16px;z-index:50}
+.a-visor img{max-width:100%;max-height:80dvh;border-radius:12px;background:var(--surface)}
+.a-visor .btn{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px}
+.pill.na{background:var(--accent-soft);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -421,6 +468,7 @@ select.t-estado,select.t-prio{border-radius:999px}
     </div>
     <div class="tareas" id="tareas" hidden></div>
     <div class="stats" id="stats" hidden></div>
+    <div class="auds" id="auds" hidden></div>
   </section>
 </div>
 
@@ -593,7 +641,7 @@ select.t-estado,select.t-prio{border-radius:999px}
   const esRepro = l => /RE-?PRO/i.test(l);
   const RANGO_T = { pendiente: 0, proceso: 1, resuelta: 2 };
   const PRIO = { '1': 'Prioridad 1 · alta', '2': 'Prioridad 2 · media', '3': 'Prioridad 3 · baja' };
-  const TITULOS = { preop: 'Verificación Preoperacional', op: 'Verificación Operacional', partes: 'Partes Diarios', pendientes: 'Pendientes', estadisticas: 'Estadísticas' };
+  const TITULOS = { preop: 'Verificación Preoperacional', op: 'Verificación Operacional', partes: 'Partes Diarios', pendientes: 'Pendientes', auditorias: 'Auditorías', estadisticas: 'Estadísticas' };
   const esVerif = p => p === 'preop' || p === 'op';
   const esTareas = p => p === 'partes' || p === 'pendientes';
   const EST_T = { pendiente: ['Pendiente', 'Pendientes'], proceso: ['En proceso', 'En proceso'], resuelta: ['Resuelta', 'Resueltas'] };
@@ -640,6 +688,7 @@ select.t-estado,select.t-prio{border-radius:999px}
     clave: lsGet('calidad.clave'),
     detalle: null, confirmar: false, nuevas: [], guardando: false, nGenera: { genera: [], repro: '' },
     destino: 'preop', tipo: 'preop', tareas: [], tPorId: new Map(), resueltasTotal: 0, maxResueltas: 300,
+    auds: null, audDefs: null, audAbierta: null, audTab: 'lista', audCargando: false, audError: '', audGuardado: {}, audOcupado: '', audConfirmar: '', audVer: null,
     eTipo: 'todas', ePer: 'mes', estad: null, estadOrigen: '', estadCargando: false,
     tVista: 'dia', pVista: 'pendientes', tEstado: {},
     tDia: '', tDesde: '', tHasta: '', tHilos: {}, tBorr: {}, tConfirmar: null, tEditResp: null, tNuevaId: null, tGuardando: false,
@@ -750,6 +799,9 @@ select.t-estado,select.t-prio{border-radius:999px}
     if (c === 'noexiste') return 'Ese registro ya no existe. Tocá Actualizar.';
     if (c === 'permiso') return 'Tu usuario no tiene permiso para editar los partes.';
     if (c === 'accion') return 'Falta actualizar el registro en Google para usar esta sección.';
+    if (c === 'registro') return 'Google no pudo abrir el registro en este momento. Probá de nuevo en unos minutos.';
+    if (c === 'plantilla') return 'No se encontró la plantilla "OD-CAL-19 plantilla" en el Drive de la app.';
+    if (c === 'sinfotos') return 'Esta auditoría no tiene fotos para descargar.';
     return 'No se pudo guardar. Probá de nuevo en un momento.';
   }
 
@@ -1519,8 +1571,10 @@ select.t-estado,select.t-prio{border-radius:999px}
     pintar();
     refrescar();
     if (S.pantalla === 'estadisticas') cargarEstad();
+    if (S.pantalla === 'auditorias') cargarAuds();
   }
   function salir() {
+    S.audAbierta = null;
     S.pantalla = 'inicio'; S.quien = ''; S.view = 'home';
     pintar();
     window.scrollTo(0, 0);
@@ -1532,6 +1586,7 @@ select.t-estado,select.t-prio{border-radius:999px}
     parte: '<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5"/><path d="M8.5 13h7M8.5 17h5"/>',
     alerta: '<circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5"/><path d="M12 16.2h.01"/>',
     flecha: '<path d="m9 6 6 6-6 6"/>',
+    lupa: '<path d="M9 3.5H6.5a2 2 0 0 0-2 2V20a2 2 0 0 0 2 2h6"/><path d="M9 2.5h5v3H9z"/><path d="M15 5.5h2.5a2 2 0 0 1 2 2V11"/><path d="M8 10.5h6M8 14.5h3"/><circle cx="17" cy="17" r="3"/><path d="m21.5 21.5-2.3-2.3"/>',
     grafico: '<path d="M3.5 20.5h17"/><rect x="5" y="11" width="3.2" height="6.5" rx="1"/><rect x="10.4" y="6.5" width="3.2" height="11" rx="1"/><rect x="15.8" y="9" width="3.2" height="8.5" rx="1"/>',
   };
   function svg(nombre, clase) {
@@ -1563,9 +1618,243 @@ select.t-estado,select.t-prio{border-radius:999px}
       tarjeta('op', 'Verificación Operacional', 'engranaje', abiertos(conteos('op').todos)),
       tarjeta('partes', 'Partes Diarios', 'parte', hoyN ? h('span', { class: 'pill neutro' }, h('b', null, hoyN), hoyN === 1 ? ' registro hoy' : ' registros hoy') : h('span', { class: 'entrada-estado' }, 'Sin registros hoy')),
       tarjeta('pendientes', 'Pendientes', 'alerta', abiertos(t)),
+      tarjeta('auditorias', 'Auditorías', 'lupa', (() => { const n = audAbiertos().length;
+        return n ? h('span', { class: 'pill pendiente' }, h('b', null, n), n === 1 ? ' desvío abierto' : ' desvíos abiertos') : h('span', { class: 'entrada-estado' }, S.auds && S.auds.length ? 'Todo al día' : 'BPM y POES · OD-CAL-19'); })()),
       (() => { const mes = hoy().slice(0, 7), n = S.items.filter(d => String(d.fecha).slice(0, 7) === mes).length;
-        const el = tarjeta('estadisticas', 'Estadísticas', 'grafico', h('span', { class: 'entrada-estado' }, n ? n + (n === 1 ? ' desvío este mes' : ' desvíos este mes') : 'Desvíos por sector, estado y mes'));
-        el.classList.add('entrada-ancha'); return el; })());
+        return tarjeta('estadisticas', 'Estadísticas', 'grafico', h('span', { class: 'entrada-estado' }, n ? n + (n === 1 ? ' desvío este mes' : ' desvíos este mes') : 'Desvíos por sector y mes')); })());
+  }
+  /* ---------- Auditorías (OD-CAL-19) ---------- */
+  const A_OPC = [['c', 'Cumple'], ['p', 'Cumple parcial'], ['n', 'No cumple'], ['na', 'N/A']];
+  const A_PTS = { c: 4, p: 2, n: 0 };
+  const A_EST = { pend: 'Pendiente', proc: 'En proceso', ok: 'Cerrado' };
+  const A_RESP = ['Producción', 'Mantenimiento', 'Calidad', 'Planta', 'MIP', 'Expedición'];
+  const aTimers = {};
+  try { const c = JSON.parse(lsGet('calidad.auds') || 'null'); if (c && Array.isArray(c.auds)) { S.auds = c.auds; S.audDefs = c.defs; } } catch (e) {}
+  const guardarAudsLocal = () => lsSet('calidad.auds', JSON.stringify({ auds: S.auds, defs: S.audDefs }));
+  const aDef = a => (S.audDefs || []).find(d => d.id === a.checklist);
+  const aItems = d => d ? d.secciones.flatMap(s => s.items) : [];
+  function aPuntaje(resp, desde, hasta) {
+    let pts = 0, max = 0;
+    for (let i = desde; i < hasta; i++) { const v = resp[i] && resp[i].v; if (v in A_PTS) { pts += A_PTS[v]; max += 4; } }
+    return max ? Math.round(pts * 1000 / max) / 10 : null;
+  }
+  const aCalif = p => p == null ? ['Sin calificar', 'var(--muted)'] : p >= 60 ? ['Aprobado', 'var(--ok)'] : p >= 51 ? ['Aprobado condicional', 'var(--proc)'] : ['Desaprobado', 'var(--pend)'];
+  const aPct = p => p == null ? '—' : String(p).replace('.', ',') + '%';
+  const aFecha = f => { const p = String(f || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; };
+  function audAbiertos() {
+    const out = [];
+    for (const a of S.auds || []) {
+      const items = aItems(aDef(a));
+      (a.resp || []).forEach((r, i) => { if (r && (r.v === 'n' || r.v === 'p') && r.e !== 'ok') out.push({ a, i, r, texto: items[i] || '' }); });
+    }
+    return out.sort((x, y) => (x.r.v === 'n' ? 0 : 1) - (y.r.v === 'n' ? 0 : 1) || String(y.a.fecha).localeCompare(String(x.a.fecha)));
+  }
+  async function cargarAuds() {
+    if (!API || !S.clave || S.audCargando) return;
+    S.audCargando = true; S.audError = ''; pintarAuds();
+    try {
+      const out = await api('audListar');
+      S.audDefs = out.checklists || [];
+      const locales = new Map((S.auds || []).filter(a => aTimers[a.id] || S.audGuardado[a.id] === 'pend').map(a => [a.id, a]));
+      S.auds = (out.auditorias || []).map(a => locales.get(a.id) || a);
+      for (const [id, a] of locales) if (!S.auds.some(x => x.id === id)) S.auds.unshift(a);
+      guardarAudsLocal();
+    } catch (e) { S.audError = msgError(e); }
+    S.audCargando = false; pintarAuds(); pintarInicio();
+  }
+  // Every change is saved on its own, a moment after the last tap.
+  function audCambio(a, repintar) {
+    a.actualizado = iso(); S.audGuardado[a.id] = 'pend'; guardarAudsLocal();
+    clearTimeout(aTimers[a.id]);
+    aTimers[a.id] = setTimeout(() => audGuardar(a), 1200);
+    if (repintar) { const y = scrollY; pintarAuds(); scrollTo(0, y); } else pintarEstadoAud(a);
+  }
+  function audGuardar(a) {
+    clearTimeout(aTimers[a.id]); delete aTimers[a.id];
+    S.audGuardado[a.id] = 'guardando'; pintarEstadoAud(a);
+    const envio = { id: a.id, checklist: a.checklist, sector: a.sector, fecha: a.fecha, auditor: a.auditor, estado: a.estado, resp: (a.resp || []).map(r => ({ v: r.v, d: r.d, r: r.r, e: r.e })) };
+    return enCola('aud-' + a.id, () => api('audGuardar', { auditoria: envio, por: S.quien }).then(out => {
+      const srv = out.auditoria;
+      if (aTimers[a.id]) return;
+      a.resultado = srv.resultado; a.calificacion = srv.calificacion; a.creado = srv.creado;
+      (srv.resp || []).forEach((r, i) => { if (a.resp[i]) a.resp[i].f = r.f; });
+      S.audGuardado[a.id] = 'ok'; guardarAudsLocal(); pintarEstadoAud(a); pintarInicio();
+    }, e => { S.audGuardado[a.id] = 'error'; S.audError = msgError(e); pintarEstadoAud(a); }));
+  }
+  function pintarEstadoAud(a) {
+    const el = document.getElementById('aEstado'); if (!el || S.audAbierta !== a.id) return;
+    const st = S.audGuardado[a.id];
+    el.textContent = st === 'guardando' ? 'Guardando…' : st === 'pend' ? 'Cambios sin guardar…' : st === 'error' ? (S.audError || 'No se pudo guardar.') + ' Se vuelve a intentar con el próximo cambio.' : 'Guardado';
+    el.style.color = st === 'error' ? 'var(--pend)' : '';
+    const p = aPuntaje(a.resp || [], 0, (a.resp || []).length);
+    const r = document.getElementById('aRes'); if (r) r.replaceWith(resumenAud(a));
+  }
+  function nuevaAud() {
+    const def = (S.audDefs || [])[0]; if (!def) { toast('Tocá Actualizar para cargar los checklists.'); return; }
+    const a = { id: nuevoId(), checklist: def.id, sector: '', fecha: hoy(), auditor: S.quien, estado: 'curso', resp: aItems(def).map(() => ({})), creado: iso() };
+    S.auds = [a].concat(S.auds || []); S.audAbierta = a.id; S.audConfirmar = '';
+    audCambio(a, false); audGuardar(a); pintarAuds(); scrollTo(0, 0);
+  }
+  function resumenAud(a) {
+    const def = aDef(a), resp = a.resp || [], p = aPuntaje(resp, 0, resp.length), [ver, col] = aCalif(p);
+    const cnt = { c: 0, p: 0, n: 0, na: 0, x: 0 };
+    resp.forEach(r => { cnt[(r && r.v) || 'x']++; });
+    let k = 0;
+    const secs = def ? def.secciones.map(s => { const d = k; k += s.items.length; const sp = aPuntaje(resp, d, k);
+      return h('div', null, h('span', null, s.nombre), h('b', null, aPct(sp)), h('div', { class: 'a-barra' }, h('i', { style: 'width:' + (sp || 0) + '%;background:' + aCalif(sp)[1] }))); }) : [];
+    return h('div', { id: 'aRes', style: 'display:grid;gap:12px' },
+      h('div', { class: 'a-res' },
+        h('div', { class: 'a-anillo', style: '--p:' + (p || 0) + ';--c:' + col }, h('b', null, aPct(p))),
+        h('div', { style: 'display:grid;gap:6px' },
+          h('span', { class: 'a-ver', style: 'color:' + col }, ver),
+          h('span', { class: 'a-meta' }, 'Aprobado desde 60% · condicional 51 a 59% · desaprobado 50% o menos'),
+          h('div', { class: 'a-fila' },
+            h('span', { class: 'pill cerrado' }, h('b', null, cnt.c), ' cumple'), h('span', { class: 'pill proceso' }, h('b', null, cnt.p), ' parcial'),
+            h('span', { class: 'pill pendiente' }, h('b', null, cnt.n), ' no cumple'), h('span', { class: 'pill na' }, h('b', null, cnt.na), ' N/A'),
+            cnt.x ? h('span', { class: 'pill neutro' }, h('b', null, cnt.x), ' sin revisar') : null))),
+      h('div', { class: 'a-secres' }, secs));
+  }
+  function bajarArchivo(nombre, b64, tipo) {
+    const bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], { type: tipo }));
+    const a = h('a', { href: url, download: nombre }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  async function audAccion(a, accion, msgOk) {
+    if (S.audOcupado) return;
+    if (aTimers[a.id] || S.audGuardado[a.id] === 'error') await audGuardar(a);
+    S.audOcupado = accion; pintarAuds();
+    try {
+      const out = await enCola('aud-' + a.id, () => api(accion, { id: a.id }));
+      if (accion === 'audExcel') bajarArchivo(out.nombre, out.data, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      else if (accion === 'audZip') bajarArchivo(out.nombre, out.data, 'application/zip');
+      else if (accion === 'audLiberar') { a.fotosBorradas = true; (a.resp || []).forEach(r => { if (r) delete r.f; }); guardarAudsLocal(); }
+      else if (accion === 'audEliminar') { S.auds = S.auds.filter(x => x.id !== a.id); S.audAbierta = null; guardarAudsLocal(); }
+      toast(msgOk);
+    } catch (e) { toast(msgError(e)); }
+    S.audOcupado = ''; S.audConfirmar = ''; pintarAuds(); pintarInicio();
+  }
+  async function audSubirFoto(a, i, file) {
+    if (!file) return;
+    S.audOcupado = 'foto' + i; pintarAudsQuieto();
+    try {
+      const { full } = await prepararFoto(file);
+      if (aTimers[a.id] || S.audGuardado[a.id] !== 'ok') await audGuardar(a);
+      const out = await enCola('aud-' + a.id, () => api('audFoto', { id: a.id, item: i, foto: full }));
+      (out.auditoria.resp || []).forEach((r, k) => { if (a.resp[k]) a.resp[k].f = r.f; });
+      a.fotosBorradas = false; guardarAudsLocal(); toast('Foto guardada.');
+    } catch (e) { toast(msgError(e)); }
+    S.audOcupado = ''; pintarAudsQuieto();
+  }
+  async function audVerFoto(a, fotoId) {
+    const vis = h('div', { class: 'a-visor', onclick: e => { if (e.target === vis || e.target.closest('.btn')) vis.remove(); } },
+      h('button', { type: 'button', class: 'btn' }, 'Cerrar'), h('p', { style: 'color:#fff' }, 'Cargando foto…'));
+    document.body.append(vis);
+    try { const out = await api('audFotoVer', { id: a.id, fotoId }); vis.querySelector('p').replaceWith(h('img', { src: out.data, alt: 'Foto de evidencia' })); }
+    catch (e) { vis.querySelector('p').textContent = msgError(e); }
+  }
+  async function audBorrarFoto(a, i, fotoId) {
+    try {
+      const out = await enCola('aud-' + a.id, () => api('audFotoBorrar', { id: a.id, item: i, fotoId }));
+      (out.auditoria.resp || []).forEach((r, k) => { if (a.resp[k]) a.resp[k].f = r.f; });
+      guardarAudsLocal(); pintarAudsQuieto(); toast('Foto borrada.');
+    } catch (e) { toast(msgError(e)); }
+  }
+  const pintarAudsQuieto = () => { const y = scrollY; pintarAuds(); scrollTo(0, y); };
+  function itemAud(a, def, i, texto) {
+    const r = a.resp[i] || (a.resp[i] = {});
+    const marcar = v => { r.v = r.v === v ? undefined : v; if ((r.v === 'n' || r.v === 'p') && !r.e) r.e = 'pend'; audCambio(a, true); };
+    const fotos = r.f || [];
+    const input = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true, onchange: e => audSubirFoto(a, i, e.target.files[0]) });
+    const desvio = r.v === 'n' || r.v === 'p';
+    return h('div', { class: 'a-item', id: 'ai-' + i },
+      h('p', null, texto),
+      h('div', { class: 'aseg', role: 'group', 'aria-label': texto }, A_OPC.map(([v, l]) => h('button', { type: 'button', 'data-v': v, 'aria-pressed': r.v === v ? 'true' : 'false', onclick: () => marcar(v) }, l))),
+      desvio || r.d || fotos.length ? h('div', { class: 'a-hall' },
+        h('label', { for: 'ad' + i }, 'Comentario'),
+        h('textarea', { id: 'ad' + i, maxlength: '800', placeholder: 'Qué se observó', oninput: e => { r.d = e.target.value; audCambio(a, false); } }, r.d || ''),
+        desvio ? h('div', { class: 'a-dos' },
+          h('div', null, h('label', { for: 'ar' + i }, 'Responsable'),
+            h('input', { id: 'ar' + i, list: 'aRespList', maxlength: '60', value: r.r || '', placeholder: 'Área o persona', oninput: e => { r.r = e.target.value; audCambio(a, false); } })),
+          h('div', null, h('label', { for: 'ae' + i }, 'Estado'),
+            h('select', { id: 'ae' + i, onchange: e => { r.e = e.target.value; audCambio(a, true); } }, Object.entries(A_EST).map(([k, l]) => h('option', { value: k, selected: (r.e || 'pend') === k }, l))))) : null,
+        h('div', { class: 'a-fotos' }, input,
+          fotos.map((f, k) => h('span', { class: 'a-fila' },
+            h('button', { type: 'button', class: 'btn', onclick: () => audVerFoto(a, f) }, 'Ver foto ' + (k + 1)),
+            h('button', { type: 'button', class: 'btn danger', 'aria-label': 'Borrar foto ' + (k + 1), onclick: () => audBorrarFoto(a, i, f) }, '×'))),
+          h('button', { type: 'button', class: 'btn', disabled: !!S.audOcupado, onclick: () => input.click() }, S.audOcupado === 'foto' + i ? 'Subiendo foto…' : '+ Foto de evidencia'))) : null);
+  }
+  function detalleAud(a) {
+    const def = aDef(a);
+    const cab = h('div', { class: 'a-cab' },
+      h('div', null, h('label', { for: 'aCk' }, 'Checklist'),
+        h('select', { id: 'aCk', onchange: e => {
+          const usado = (a.resp || []).some(r => r && (r.v || r.d || (r.f && r.f.length)));
+          if (usado && S.audConfirmar !== 'ck') { S.audConfirmar = 'ck'; e.target.value = a.checklist; pintarAudsQuieto(); return; }
+          a.checklist = e.target.value; a.resp = aItems(aDef(a)).map(() => ({})); S.audConfirmar = ''; audCambio(a, true); } },
+          (S.audDefs || []).map(d => h('option', { value: d.id, selected: d.id === a.checklist }, d.nombre)))),
+      S.audConfirmar === 'ck' ? h('p', { class: 'err' }, 'Cambiar el checklist borra lo marcado. Si estás segura, elegilo de nuevo.') : null,
+      h('div', null, h('label', { for: 'aSec' }, 'Sector'), h('input', { id: 'aSec', value: a.sector || '', maxlength: '120', placeholder: 'Ej.: Tratamiento de leche y Oficina de Recibo', oninput: e => { a.sector = e.target.value; audCambio(a, false); } })),
+      h('div', { class: 'a-dos' },
+        h('div', null, h('label', { for: 'aAud' }, 'Auditor'), h('input', { id: 'aAud', value: a.auditor || '', maxlength: '120', oninput: e => { a.auditor = e.target.value; audCambio(a, false); } })),
+        h('div', null, h('label', { for: 'aFe' }, 'Fecha'), h('input', { id: 'aFe', type: 'date', value: a.fecha || '', onchange: e => { a.fecha = e.target.value; audCambio(a, false); } }))));
+    let k = 0;
+    const secciones = def ? def.secciones.map(s => h('section', { class: 'a-sec' }, h('h2', null, s.nombre), s.items.map(t => itemAud(a, def, k++, t)))) : [h('p', { class: 'a-nota' }, 'Tocá Actualizar para cargar el checklist.')];
+    const conf = S.audConfirmar, ocup = S.audOcupado;
+    const fotosN = (a.resp || []).reduce((n, r) => n + ((r && r.f) ? r.f.length : 0), 0);
+    const acciones = h('div', { class: 'a-acciones' },
+      h('button', { type: 'button', class: 'btn primary', disabled: !!ocup, onclick: () => audAccion(a, 'audExcel', 'Excel descargado.') }, ocup === 'audExcel' ? 'Armando el Excel…' : 'Descargar checklist (Excel OD-CAL-19)'),
+      h('button', { type: 'button', class: 'btn', disabled: !!ocup || !fotosN, onclick: () => audAccion(a, 'audZip', 'Fotos descargadas.') }, ocup === 'audZip' ? 'Juntando las fotos…' : fotosN ? 'Descargar fotos (' + fotosN + ')' : a.fotosBorradas ? 'Las fotos ya se borraron del Drive' : 'Sin fotos para descargar'),
+      fotosN ? (conf === 'lib'
+        ? h('div', { style: 'display:grid;gap:8px' }, h('p', { class: 'err', style: 'margin:0' }, '¿Ya guardaste el zip de fotos en la PC? Se borran del Drive y no se pueden recuperar. La auditoría queda guardada.'),
+            h('div', { class: 'a-dos' }, h('button', { type: 'button', class: 'btn', onclick: () => { S.audConfirmar = ''; pintarAudsQuieto(); } }, 'Cancelar'),
+              h('button', { type: 'button', class: 'btn danger', disabled: !!ocup, onclick: () => audAccion(a, 'audLiberar', 'Fotos borradas del Drive.') }, 'Sí, borrar fotos')))
+        : h('button', { type: 'button', class: 'btn', onclick: () => { S.audConfirmar = 'lib'; pintarAudsQuieto(); } }, 'Borrar fotos del Drive (después de descargarlas)')) : null,
+      h('button', { type: 'button', class: 'btn', onclick: () => { a.estado = a.estado === 'final' ? 'curso' : 'final'; audCambio(a, true); } }, a.estado === 'final' ? 'Marcar como en curso' : 'Marcar auditoría como finalizada'),
+      conf === 'del'
+        ? h('div', { class: 'a-dos' }, h('button', { type: 'button', class: 'btn', onclick: () => { S.audConfirmar = ''; pintarAudsQuieto(); } }, 'Cancelar'),
+            h('button', { type: 'button', class: 'btn danger', onclick: () => audAccion(a, 'audEliminar', 'Auditoría eliminada.') }, 'Sí, eliminar todo'))
+        : h('button', { type: 'button', class: 'link danger', onclick: () => { S.audConfirmar = 'del'; pintarAudsQuieto(); } }, 'Eliminar auditoría'));
+    return [
+      h('div', { class: 'a-fila' }, h('button', { type: 'button', class: 'btn', onclick: () => { S.audAbierta = null; S.audConfirmar = ''; pintarAuds(); scrollTo(0, 0); } }, '‹ Auditorías'),
+        h('span', { class: 'a-estado', id: 'aEstado', style: 'margin-left:auto' })),
+      cab, resumenAud(a), ...secciones, acciones,
+      h('datalist', { id: 'aRespList' }, A_RESP.map(n => h('option', { value: n })))];
+  }
+  function pintarAuds() {
+    const box = $('auds');
+    if (S.pantalla !== 'auditorias') return;
+    const a = S.audAbierta && (S.auds || []).find(x => x.id === S.audAbierta);
+    if (a) { box.replaceChildren(...detalleAud(a)); pintarEstadoAud(a); return; }
+    const tabs = h('div', { class: 'a-tabs', role: 'tablist' }, [['lista', 'Auditorías'], ['desvios', 'Desvíos abiertos']].map(([k, l]) =>
+      h('button', { type: 'button', class: 'a-tab', role: 'tab', 'aria-selected': S.audTab === k ? 'true' : 'false', onclick: () => { S.audTab = k; pintarAuds(); } }, l)));
+    const nota = S.audError && !S.auds ? h('p', { class: 'err' }, S.audError) : S.audCargando && !S.auds ? h('p', { class: 'a-nota' }, 'Cargando auditorías…') : null;
+    let cuerpo;
+    if (S.audTab === 'desvios') {
+      const lista = audAbiertos();
+      cuerpo = lista.length ? h('div', { class: 'a-lista' }, h('p', { class: 'a-nota' }, 'Ítems con No cumple o Cumple parcial que falta cerrar.'), lista.map(({ a, i, r, texto }) =>
+        h('button', { type: 'button', class: 'a-card', onclick: () => { S.audAbierta = a.id; pintarAuds(); const el = document.getElementById('ai-' + i); if (el) el.scrollIntoView({ block: 'start' }); } },
+          h('div', { class: 'a-fila' }, h('span', { class: 'pill ' + (r.v === 'n' ? 'pendiente' : 'proceso') }, r.v === 'n' ? 'No cumple' : 'Cumple parcial'), h('span', { class: 'pill neutro' }, A_EST[r.e || 'pend'])),
+          h('span', { class: 'a-tit' }, r.d || 'Sin comentario'), h('span', { class: 'a-meta' }, texto),
+          h('span', { class: 'a-meta' }, (a.sector || 'Sin sector') + ' · ' + aFecha(a.fecha) + ' · Responsable: ' + (r.r || '—')))))
+        : h('div', { class: 'empty' }, h('strong', null, 'No hay desvíos abiertos'), h('span', null, 'Todo lo encontrado en las auditorías está cerrado.'));
+    } else {
+      const lista = S.auds || [];
+      cuerpo = h('div', { class: 'a-lista' },
+        h('div', null, h('button', { type: 'button', class: 'btn primary', onclick: nuevaAud }, '+ Nueva auditoría')),
+        lista.length ? lista.map(a => { const resp = a.resp || [], p = aPuntaje(resp, 0, resp.length), [ver, col] = aCalif(p), def = aDef(a);
+          const n = resp.filter(r => r && (r.v === 'n' || r.v === 'p') && r.e !== 'ok').length;
+          return h('button', { type: 'button', class: 'a-card', onclick: () => { S.audAbierta = a.id; S.audConfirmar = ''; pintarAuds(); scrollTo(0, 0); } },
+            h('div', { class: 'a-fila' }, h('span', { class: 'a-tit' }, a.sector || 'Sin sector'), h('span', { class: 'a-pct', style: 'color:' + col }, aPct(p))),
+            h('div', { class: 'a-barra' }, h('i', { style: 'width:' + (p || 0) + '%;background:' + col })),
+            h('span', { class: 'a-meta' }, [def ? def.nombre : '', aFecha(a.fecha), a.auditor].filter(Boolean).join(' · ')),
+            h('div', { class: 'a-fila' }, h('span', { style: 'font-weight:700;font-size:13px;color:' + col }, ver),
+              a.estado === 'final' ? h('span', { class: 'pill cerrado' }, 'Finalizada') : h('span', { class: 'pill neutro' }, 'En curso'),
+              n ? h('span', { class: 'pill pendiente' }, h('b', null, n), n === 1 ? ' desvío abierto' : ' desvíos abiertos') : null)); })
+          : (S.auds ? h('div', { class: 'empty' }, h('strong', null, 'Todavía no hay auditorías'), h('span', null, 'Tocá Nueva auditoría para cargar la primera.')) : null));
+    }
+    box.replaceChildren(...[tabs, nota, cuerpo].filter(Boolean));
   }
   /* ---------- Estadísticas ---------- */
   const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -1693,8 +1982,9 @@ select.t-estado,select.t-prio{border-radius:999px}
     $('app').hidden = !esVerif(S.pantalla);
     $('tareas').hidden = !esTareas(S.pantalla);
     $('stats').hidden = S.pantalla !== 'estadisticas';
+    $('auds').hidden = S.pantalla !== 'auditorias';
     $('app').dataset.view = S.view;
-    pintarInicio(); pintarRail(); pintarPanel(); pintarTareas(false); pintarStats(); pintarListas(); pintarSync(); pintarDetalle(false);
+    pintarInicio(); pintarRail(); pintarPanel(); pintarTareas(false); pintarStats(); pintarAuds(); pintarListas(); pintarSync(); pintarDetalle(false);
   }
 
   $('today').textContent = $('today2').textContent = (() => {
@@ -1720,7 +2010,7 @@ select.t-estado,select.t-prio{border-radius:999px}
   $('tareaCerrar').addEventListener('click', () => { if (!S.tGuardando) dlgT.close(); });
   dlgT.addEventListener('cancel', e => { if (S.tGuardando) e.preventDefault(); });
 
-  $('syncBtn').addEventListener('click', () => { refrescar(); if (S.pantalla === 'estadisticas') cargarEstad(); });
+  $('syncBtn').addEventListener('click', () => { refrescar(); if (S.pantalla === 'estadisticas') cargarEstad(); if (S.pantalla === 'auditorias') cargarAuds(); });
 
   let inicial = '';
   try { inicial = decodeURIComponent((location.hash || '').slice(1)); } catch (e) {}
