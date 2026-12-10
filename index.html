@@ -426,6 +426,9 @@ select.t-estado,select.t-prio{border-radius:999px}
 .a-visor img{max-width:100%;max-height:80dvh;border-radius:12px;background:var(--surface)}
 .a-visor .btn{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px}
 .pill.na{background:var(--accent-soft);color:var(--accent)}
+.a-listo{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--ok-bg);border:1px solid var(--ok)}
+.a-listo .btn{width:100%;text-decoration:none}
+.a-listo .a-meta{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -760,7 +763,7 @@ select.t-estado,select.t-prio{border-radius:999px}
     if (!out || !out.ok) {
       const code = (out && out.error) || 'interno';
       if (code === 'clave' && !(opts && opts.sinAviso)) claveRechazada();
-      throw { code };
+      throw { code, detalle: out && out.detalle };
     }
     return out;
   }
@@ -802,6 +805,7 @@ select.t-estado,select.t-prio{border-radius:999px}
     if (c === 'registro') return 'Google no pudo abrir el registro en este momento. Probá de nuevo en unos minutos.';
     if (c === 'plantilla') return 'No se encontró la plantilla "OD-CAL-19 plantilla" en el Drive de la app.';
     if (c === 'sinfotos') return 'Esta auditoría no tiene fotos para descargar.';
+    if (c === 'excel') return 'Google no pudo armar el archivo' + (e.detalle ? ': ' + e.detalle : '.');
     return 'No se pudo guardar. Probá de nuevo en un momento.';
   }
 
@@ -1714,12 +1718,25 @@ select.t-estado,select.t-prio{border-radius:999px}
             cnt.x ? h('span', { class: 'pill neutro' }, h('b', null, cnt.x), ' sin revisar') : null))),
       h('div', { class: 'a-secres' }, secs));
   }
+  // The file is built in Google and kept ready here; the person saves it with one more tap,
+  // because phones refuse a download that does not come straight from a tap.
   function bajarArchivo(nombre, b64, tipo) {
     const bin = atob(b64), u8 = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    const url = URL.createObjectURL(new Blob([u8], { type: tipo }));
-    const a = h('a', { href: url, download: nombre }); document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    const blob = new Blob([u8], { type: tipo });
+    if (S.audListo) URL.revokeObjectURL(S.audListo.url);
+    let file = null;
+    try { file = new File([blob], nombre, { type: tipo }); } catch (e) {}
+    S.audListo = { nombre, url: URL.createObjectURL(blob), file, kb: Math.max(1, Math.round(blob.size / 1024)) };
+  }
+  function listoAud() {
+    const L = S.audListo; if (!L) return null;
+    const compartir = L.file && navigator.canShare && navigator.canShare({ files: [L.file] });
+    return h('div', { class: 'a-listo' },
+      h('strong', null, 'Archivo listo'), h('span', { class: 'a-meta' }, L.nombre + ' · ' + L.kb + ' KB'),
+      h('a', { class: 'btn primary', href: L.url, download: L.nombre }, 'Guardar archivo'),
+      compartir ? h('button', { type: 'button', class: 'btn', onclick: () => navigator.share({ files: [L.file], title: L.nombre }).catch(() => {}) }, 'Compartir o guardar en Drive / WhatsApp') : null,
+      h('span', { class: 'a-meta' }, compartir ? 'Si "Guardar archivo" no funciona en el celular, usá Compartir.' : 'Se guarda en la carpeta Descargas.'));
   }
   async function audAccion(a, accion, msgOk) {
     if (S.audOcupado) return;
@@ -1729,11 +1746,13 @@ select.t-estado,select.t-prio{border-radius:999px}
       const out = await enCola('aud-' + a.id, () => api(accion, { id: a.id }));
       if (accion === 'audExcel') bajarArchivo(out.nombre, out.data, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       else if (accion === 'audZip') bajarArchivo(out.nombre, out.data, 'application/zip');
+      if (accion === 'audExcel' || accion === 'audZip') { S.audOcupado = ''; S.audFalla = ''; pintarAudsQuieto(); const el = document.querySelector('.a-listo'); if (el) el.scrollIntoView({ block: 'center' }); return; }
       else if (accion === 'audLiberar') { a.fotosBorradas = true; (a.resp || []).forEach(r => { if (r) delete r.f; }); guardarAudsLocal(); }
       else if (accion === 'audEliminar') { S.auds = S.auds.filter(x => x.id !== a.id); S.audAbierta = null; guardarAudsLocal(); }
       toast(msgOk);
-    } catch (e) { toast(msgError(e)); }
-    S.audOcupado = ''; S.audConfirmar = ''; pintarAuds(); pintarInicio();
+      S.audFalla = '';
+    } catch (e) { S.audFalla = msgError(e) + (e.code === 'interno' && e.detalle ? ' (' + e.detalle + ')' : ''); toast(S.audFalla); }
+    S.audOcupado = ''; S.audConfirmar = ''; pintarAudsQuieto(); pintarInicio();
   }
   async function audSubirFoto(a, i, file) {
     if (!file) return;
@@ -1808,20 +1827,22 @@ select.t-estado,select.t-prio{border-radius:999px}
     const conf = S.audConfirmar, ocup = S.audOcupado;
     const fotosN = (a.resp || []).reduce((n, r) => n + ((r && r.f) ? r.f.length : 0), 0);
     const acciones = h('div', { class: 'a-acciones' },
-      h('button', { type: 'button', class: 'btn primary', disabled: !!ocup, onclick: () => audAccion(a, 'audExcel', 'Excel descargado.') }, ocup === 'audExcel' ? 'Armando el Excel…' : 'Descargar checklist (Excel OD-CAL-19)'),
-      h('button', { type: 'button', class: 'btn', disabled: !!ocup || !fotosN, onclick: () => audAccion(a, 'audZip', 'Fotos descargadas.') }, ocup === 'audZip' ? 'Juntando las fotos…' : fotosN ? 'Descargar fotos (' + fotosN + ')' : a.fotosBorradas ? 'Las fotos ya se borraron del Drive' : 'Sin fotos para descargar'),
+      h('button', { type: 'button', class: 'btn primary', disabled: !!ocup, onclick: () => audAccion(a, 'audExcel', '') }, ocup === 'audExcel' ? 'Armando el Excel… (puede tardar 20 segundos)' : 'Descargar checklist (Excel OD-CAL-19)'),
+      h('button', { type: 'button', class: 'btn', disabled: !!ocup || !fotosN, onclick: () => audAccion(a, 'audZip', '') }, ocup === 'audZip' ? 'Juntando las fotos…' : fotosN ? 'Descargar fotos (' + fotosN + ')' : a.fotosBorradas ? 'Las fotos ya se borraron del Drive' : 'Sin fotos para descargar'),
       fotosN ? (conf === 'lib'
         ? h('div', { style: 'display:grid;gap:8px' }, h('p', { class: 'err', style: 'margin:0' }, '¿Ya guardaste el zip de fotos en la PC? Se borran del Drive y no se pueden recuperar. La auditoría queda guardada.'),
             h('div', { class: 'a-dos' }, h('button', { type: 'button', class: 'btn', onclick: () => { S.audConfirmar = ''; pintarAudsQuieto(); } }, 'Cancelar'),
               h('button', { type: 'button', class: 'btn danger', disabled: !!ocup, onclick: () => audAccion(a, 'audLiberar', 'Fotos borradas del Drive.') }, 'Sí, borrar fotos')))
         : h('button', { type: 'button', class: 'btn', onclick: () => { S.audConfirmar = 'lib'; pintarAudsQuieto(); } }, 'Borrar fotos del Drive (después de descargarlas)')) : null,
+      S.audFalla ? h('p', { class: 'err', style: 'margin:0' }, S.audFalla) : null,
+      listoAud(),
       h('button', { type: 'button', class: 'btn', onclick: () => { a.estado = a.estado === 'final' ? 'curso' : 'final'; audCambio(a, true); } }, a.estado === 'final' ? 'Marcar como en curso' : 'Marcar auditoría como finalizada'),
       conf === 'del'
         ? h('div', { class: 'a-dos' }, h('button', { type: 'button', class: 'btn', onclick: () => { S.audConfirmar = ''; pintarAudsQuieto(); } }, 'Cancelar'),
             h('button', { type: 'button', class: 'btn danger', onclick: () => audAccion(a, 'audEliminar', 'Auditoría eliminada.') }, 'Sí, eliminar todo'))
         : h('button', { type: 'button', class: 'link danger', onclick: () => { S.audConfirmar = 'del'; pintarAudsQuieto(); } }, 'Eliminar auditoría'));
     return [
-      h('div', { class: 'a-fila' }, h('button', { type: 'button', class: 'btn', onclick: () => { S.audAbierta = null; S.audConfirmar = ''; pintarAuds(); scrollTo(0, 0); } }, '‹ Auditorías'),
+      h('div', { class: 'a-fila' }, h('button', { type: 'button', class: 'btn', onclick: () => { S.audAbierta = null; S.audConfirmar = ''; S.audListo = null; pintarAuds(); scrollTo(0, 0); } }, '‹ Auditorías'),
         h('span', { class: 'a-estado', id: 'aEstado', style: 'margin-left:auto' })),
       cab, resumenAud(a), ...secciones, acciones,
       h('datalist', { id: 'aRespList' }, A_RESP.map(n => h('option', { value: n })))];
