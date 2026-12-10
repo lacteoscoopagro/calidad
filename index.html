@@ -1739,8 +1739,12 @@ select.t-estado,select.t-prio{border-radius:999px}
     if (!file) return;
     S.audOcupado = 'foto' + i; pintarAudsQuieto();
     try {
-      const { full } = await prepararFoto(file);
-      if (aTimers[a.id] || S.audGuardado[a.id] !== 'ok') await audGuardar(a);
+      // Evidence photos go lighter than desvío photos: about 1000 px and under ~150 KB.
+      const img = await abrirImagen(file);
+      let full = '', lado = 1000, q = 0.6;
+      for (let k = 0; k < 4; k++) { full = escalar(img, lado).toDataURL('image/jpeg', q); if (full.length < 200000) break; q -= 0.1; lado -= 150; }
+      if (!/^data:image\/jpeg;base64,/.test(full)) throw { code: 'unsupported_type' };
+      if (aTimers[a.id] || S.audGuardado[a.id] === 'error') await audGuardar(a);
       const out = await enCola('aud-' + a.id, () => api('audFoto', { id: a.id, item: i, foto: full }));
       (out.auditoria.resp || []).forEach((r, k) => { if (a.resp[k]) a.resp[k].f = r.f; });
       a.fotosBorradas = false; guardarAudsLocal(); toast('Foto guardada.');
