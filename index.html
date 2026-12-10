@@ -1720,14 +1720,104 @@ select.t-estado,select.t-prio{border-radius:999px}
   }
   // The file is built in Google and kept ready here; the person saves it with one more tap,
   // because phones refuse a download that does not come straight from a tap.
+  // The OD-CAL-19 Excel is filled right here, on top of the blank template published with the app:
+  // same file, logo and formulas, and it needs no extra Google permission.
+  const XL = {"int":{"h":"sheet1.xml","t":0,"cab":["H9","H10","H11"],"resp":true,"it":[["CP",19],["CP",20],["CP",21],["CP",22],["PO",26],["PO",27],["PO",28],["PO",29],["PO",30],["PO",31],["PO",32],["PO",33],["PO",34],["PO",35],["PO",36],["PO",37],["PO",38],["PO",39],["PO",40],["PO",41],["EM",45],["EM",46],["EM",47],["EM",48],["EM",49],["EM",50],["EM",51],["EM",52],["EM",53],["EM",54],["EM",55],["EM",56],["PL",60],["PL",61],["PL",62],["PL",63],["PL",64],["PL",65],["PL",66],["PL",67],["PL",68],["PL",69]]},"rec":{"h":"sheet3.xml","t":2,"cab":["H5","H6","H7"],"resp":false,"it":[["CP",13],["CP",14],["CP",15],["CP",16],["PO",20],["PO",21],["PO",22],["PO",23],["PO",24],["PO",25],["PO",26],["PO",27],["PO",28],["PO",29],["EM",33],["EM",34],["EM",35],["EM",36],["EM",37],["EM",38],["EM",39],["PL",43],["PL",44],["PL",45],["PL",46]]},"ban":{"h":"sheet4.xml","t":3,"cab":["H9","H10","H11"],"resp":false,"it":[["CP",17],["CP",18],["PO",22],["PO",23],["PO",24],["PO",25],["PO",26],["PO",27],["PO",28],["PO",29],["EM",33],["EM",34],["EM",35],["EM",36],["EM",37],["EM",38],["EM",39],["PL",43],["PL",44],["PL",45],["PL",46]]}};
+  let jszipCarga = null;
+  function cargarJSZip() {
+    if (window.JSZip) return Promise.resolve(window.JSZip);
+    if (!jszipCarga) jszipCarga = new Promise((ok, mal) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      sc.onload = () => ok(window.JSZip); sc.onerror = () => { jszipCarga = null; mal({ code: 'red' }); };
+      document.head.append(sc);
+    });
+    return jszipCarga;
+  }
+  const xesc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const colNum = c => c.split('').reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+  function celdaXml(ref, estilo, val) {
+    if (val === '' || val == null) return '<c r="' + ref + '"' + estilo + '/>';
+    if (typeof val === 'number') return '<c r="' + ref + '"' + estilo + '><v>' + val + '</v></c>';
+    return '<c r="' + ref + '"' + estilo + ' t="inlineStr"><is><t xml:space="preserve">' + xesc(val) + '</t></is></c>';
+  }
+  function ponerCelda(xml, ref, val) {
+    const re = new RegExp('<c r="' + ref + '"((?:\\s+[A-Za-z:]+="[^"]*")*)\\s*(?:/>|>[\\s\\S]*?</c>)');
+    const m = xml.match(re);
+    if (m) { const st = (m[1].match(/\ss="\d+"/) || [''])[0]; return xml.slice(0, m.index) + celdaXml(ref, st, val) + xml.slice(m.index + m[0].length); }
+    if (val === '' || val == null) return xml;
+    const [, col, fila] = ref.match(/^([A-Z]+)(\d+)$/), nueva = celdaXml(ref, '', val);
+    const rf = new RegExp('<row r="' + fila + '"([^>]*?)(/>|>([\\s\\S]*?)</row>)');
+    const r = xml.match(rf);
+    if (!r) return xml;
+    if (r[2] === '/>') return xml.slice(0, r.index) + '<row r="' + fila + '"' + r[1] + '>' + nueva + '</row>' + xml.slice(r.index + r[0].length);
+    const celdas = r[3]; let pos = celdas.length;
+    const rc = /<c r="([A-Z]+)\d+"/g; let mm;
+    while ((mm = rc.exec(celdas))) if (colNum(mm[1]) > colNum(col)) { pos = mm.index; break; }
+    const dentro = celdas.slice(0, pos) + nueva + celdas.slice(pos);
+    return xml.slice(0, r.index) + '<row r="' + fila + '"' + r[1] + '>' + dentro + '</row>' + xml.slice(r.index + r[0].length);
+  }
+  function nombreFotoAud(m, def, i, n) {
+    const [cod, fila] = m.it[i];
+    return (cod + '-' + fila + ' ' + aItems(def)[i]).replace(/[\/\\:*?"<>|]/g, '-').substring(0, 70).trim() + (n > 1 ? ' (' + n + ')' : '') + '.jpg';
+  }
+  async function armarExcel(a) {
+    const def = aDef(a), m = XL[a.checklist];
+    if (!def || !m) throw { code: 'datos' };
+    const JSZip = await cargarJSZip();
+    let res;
+    try { res = await fetch('od-cal-19.xlsx', { cache: 'no-cache' }); } catch (e) { throw { code: 'red' }; }
+    if (!res.ok) throw { code: 'red' };
+    const zip = await JSZip.loadAsync(await res.arrayBuffer());
+    const ruta = 'xl/worksheets/' + m.h;
+    let x = await zip.file(ruta).async('string');
+    x = ponerCelda(x, m.cab[0], a.auditor || '');
+    x = ponerCelda(x, m.cab[1], aFecha(a.fecha));
+    x = ponerCelda(x, m.cab[2], a.sector || '');
+    const evid = [];
+    m.it.forEach(([cod, fila], i) => {
+      const r = (a.resp || [])[i] || {};
+      x = ponerCelda(x, 'D' + fila, r.v === 'c' ? 4 : '');
+      x = ponerCelda(x, 'E' + fila, r.v === 'p' ? 2 : '');
+      x = ponerCelda(x, 'F' + fila, r.v === 'n' ? 0 : '');
+      x = ponerCelda(x, 'G' + fila, r.v === 'na' ? 'N/A' : '');
+      let com = r.d || '';
+      if (m.resp) x = ponerCelda(x, 'I' + fila, r.r || '');
+      else if (r.r) com = (com ? com + ' ' : '') + '(Responsable: ' + r.r + ')';
+      x = ponerCelda(x, 'H' + fila, com);
+      (r.f || []).forEach((f, k) => evid.push([cod, aItems(def)[i], nombreFotoAud(m, def, i, k + 1)]));
+    });
+    // Open the workbook on this checklist's tab.
+    zip.file(ruta, x.replace(/\stabSelected="1"/g, '').replace('<sheetView ', '<sheetView tabSelected="1" '));
+    for (const otro of Object.values(XL)) if (otro.h !== m.h) {
+      const p = 'xl/worksheets/' + otro.h; zip.file(p, (await zip.file(p).async('string')).replace(/\stabSelected="1"/g, ''));
+    }
+    let wb = await zip.file('xl/workbook.xml').async('string');
+    wb = wb.replace(/\sactiveTab="\d+"/, '').replace('<workbookView ', '<workbookView activeTab="' + m.t + '" ');
+    zip.file('xl/workbook.xml', wb);
+    // Evidencias tab: which photo goes with which item.
+    const filas = [['Sección', 'Ítem', 'Foto (en el zip de fotos de la auditoría)']].concat(evid.length ? evid : [['', 'Esta auditoría no tiene fotos de evidencia.', '']]);
+    if (a.fotosBorradas) filas.push(['', 'Las fotos se descargaron y se borraron del Drive.', '']);
+    const ev = 'xl/worksheets/sheet2.xml';
+    let evx = await zip.file(ev).async('string');
+    const datos = filas.map((f, i) => '<row r="' + (i + 1) + '">' + f.map((v, k) => v === '' ? '' : celdaXml('ABC'[k] + (i + 1), '', v)).join('') + '</row>').join('');
+    evx = evx.replace(/<sheetData\/>|<sheetData>[\s\S]*?<\/sheetData>/, '<sheetData>' + datos + '</sheetData>');
+    zip.file(ev, evx);
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const fp = String(a.fecha || '').split('-');
+    const nombre = ('OD-CAL-19 Auditoria BPM-POES ' + def.nombre + ' ' + (a.sector || '') + ' ' + (fp.length === 3 ? fp[2] + fp[1] + fp[0] : '')).replace(/[\/\\:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim() + '.xlsx';
+    listoDesde(blob, nombre);
+  }
+  function listoDesde(blob, nombre) {
+    if (S.audListo) URL.revokeObjectURL(S.audListo.url);
+    let file = null;
+    try { file = new File([blob], nombre, { type: blob.type }); } catch (e) {}
+    S.audListo = { nombre, url: URL.createObjectURL(blob), file, kb: Math.max(1, Math.round(blob.size / 1024)) };
+  }
   function bajarArchivo(nombre, b64, tipo) {
     const bin = atob(b64), u8 = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    const blob = new Blob([u8], { type: tipo });
-    if (S.audListo) URL.revokeObjectURL(S.audListo.url);
-    let file = null;
-    try { file = new File([blob], nombre, { type: tipo }); } catch (e) {}
-    S.audListo = { nombre, url: URL.createObjectURL(blob), file, kb: Math.max(1, Math.round(blob.size / 1024)) };
+    listoDesde(new Blob([u8], { type: tipo }), nombre);
   }
   function listoAud() {
     const L = S.audListo; if (!L) return null;
@@ -1743,6 +1833,12 @@ select.t-estado,select.t-prio{border-radius:999px}
     if (aTimers[a.id] || S.audGuardado[a.id] === 'error') await audGuardar(a);
     S.audOcupado = accion; pintarAuds();
     try {
+      if (accion === 'audExcel') {
+        await armarExcel(a);
+        S.audOcupado = ''; S.audFalla = ''; pintarAudsQuieto();
+        const el = document.querySelector('.a-listo'); if (el) el.scrollIntoView({ block: 'center' });
+        return;
+      }
       const out = await enCola('aud-' + a.id, () => api(accion, { id: a.id }));
       if (accion === 'audExcel') bajarArchivo(out.nombre, out.data, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       else if (accion === 'audZip') bajarArchivo(out.nombre, out.data, 'application/zip');
@@ -1827,7 +1923,7 @@ select.t-estado,select.t-prio{border-radius:999px}
     const conf = S.audConfirmar, ocup = S.audOcupado;
     const fotosN = (a.resp || []).reduce((n, r) => n + ((r && r.f) ? r.f.length : 0), 0);
     const acciones = h('div', { class: 'a-acciones' },
-      h('button', { type: 'button', class: 'btn primary', disabled: !!ocup, onclick: () => audAccion(a, 'audExcel', '') }, ocup === 'audExcel' ? 'Armando el Excel… (puede tardar 20 segundos)' : 'Descargar checklist (Excel OD-CAL-19)'),
+      h('button', { type: 'button', class: 'btn primary', disabled: !!ocup, onclick: () => audAccion(a, 'audExcel', '') }, ocup === 'audExcel' ? 'Armando el Excel…' : 'Descargar checklist (Excel OD-CAL-19)'),
       h('button', { type: 'button', class: 'btn', disabled: !!ocup || !fotosN, onclick: () => audAccion(a, 'audZip', '') }, ocup === 'audZip' ? 'Juntando las fotos…' : fotosN ? 'Descargar fotos (' + fotosN + ')' : a.fotosBorradas ? 'Las fotos ya se borraron del Drive' : 'Sin fotos para descargar'),
       fotosN ? (conf === 'lib'
         ? h('div', { style: 'display:grid;gap:8px' }, h('p', { class: 'err', style: 'margin:0' }, '¿Ya guardaste el zip de fotos en la PC? Se borran del Drive y no se pueden recuperar. La auditoría queda guardada.'),
